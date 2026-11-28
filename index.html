@@ -1,70 +1,137 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MySQL + veb sayt</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
-    h1 { color: #1e3a4c; }
-    form { display: flex; gap: 8px; }
-    input { flex: 1; padding: 10px; font-size: 16px; }
-    button { padding: 10px 16px; font-size: 16px; background: #1e3a4c; color: #fff; border: 0; cursor: pointer; }
-    li { padding: 8px 0; border-bottom: 1px solid #ddd; }
-    #xato { color: #b00020; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MySQL + veb sayt</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 24px 16px;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #4f46e5, #9333ea 55%, #ec4899);
+    display: flex; justify-content: center; align-items: flex-start;
+  }
+  .card {
+    background: #fff; width: 100%; max-width: 460px;
+    border-radius: 20px; padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; color: #1f2937; }
+  .sub { margin: 0 0 18px; color: #6b7280; font-size: 14px; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; padding: 12px 14px; font-size: 16px;
+    border: 2px solid #e5e7eb; border-radius: 12px; outline: none;
+  }
+  input:focus { border-color: #9333ea; }
+  button {
+    padding: 12px 18px; font-size: 16px; font-weight: 600; color: #fff;
+    border: 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+  }
+  button:active { transform: scale(.97); }
+  #xato { color: #dc2626; min-height: 20px; margin: 10px 0 0; font-size: 14px; }
+  .jami { margin: 14px 0 6px; font-size: 13px; color: #6b7280; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid #f1f1f4;
+  }
+  .ava {
+    width: 40px; height: 40px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 18px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+  }
+  .nom { font-weight: 600; color: #111827; }
+  .vaqt { font-size: 12px; color: #9ca3af; }
+  .bosh { text-align: center; color: #9ca3af; padding: 20px 0; }
+</style>
 </head>
 <body>
-  <h1>Ismlar ro'yxati</h1>
-  <form id="forma">
-    <input id="ism" placeholder="Ismingizni yozing" maxlength="100" required>
-    <button type="submit">Saqlash</button>
-  </form>
-  <p id="xato"></p>
-  <ul id="royxat"></ul>
+  <div class="card">
+    <h1>Ismlar ro'yxati</h1>
+    <p class="sub">Ismingizni yozing, u MySQL bazasiga saqlanadi</p>
+    <form id="forma">
+      <input id="ism" placeholder="Ismingizni yozing" autocomplete="off">
+      <button type="submit">Saqlash</button>
+    </form>
+    <p id="xato"></p>
+    <div class="jami" id="jami"></div>
+    <ul id="royxat"></ul>
+  </div>
 
-  <script>
-    const API = '/.netlify/functions/api';
-    const royxat = document.getElementById('royxat');
-    const xato = document.getElementById('xato');
+<script>
+  const API = '/.netlify/functions/api';
+  const royxat = document.getElementById('royxat');
+  const xato = document.getElementById('xato');
+  const jami = document.getElementById('jami');
 
-    function chiz(data) {
-      royxat.innerHTML = '';
-      data.forEach(r => {
-        const li = document.createElement('li');
-        li.textContent = r.name;
-        royxat.appendChild(li);
-      });
+  function chiz(data) {
+    royxat.textContent = '';
+    jami.textContent = 'Jami: ' + data.length + ' ta ism';
+    if (data.length === 0) {
+      const p = document.createElement('li');
+      p.className = 'bosh';
+      p.textContent = "Hali ism yo'q. Birinchi bo'ling!";
+      royxat.appendChild(p);
+      return;
     }
-
-    async function yukla() {
-      try {
-        const res = await fetch(API);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
-        xato.textContent = '';
-        chiz(data);
-      } catch (e) { xato.textContent = 'Xato: ' + e.message; }
-    }
-
-    document.getElementById('forma').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('ism');
-      try {
-        const res = await fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: input.value })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
-        input.value = '';
-        xato.textContent = '';
-        chiz(data);
-      } catch (e) { xato.textContent = 'Xato: ' + e.message; }
+    data.forEach(function (r) {
+      const li = document.createElement('li');
+      const ava = document.createElement('div');
+      ava.className = 'ava';
+      ava.textContent = (r.name || '?').charAt(0).toUpperCase();
+      const box = document.createElement('div');
+      const nom = document.createElement('div');
+      nom.className = 'nom';
+      nom.textContent = r.name;
+      const vaqt = document.createElement('div');
+      vaqt.className = 'vaqt';
+      vaqt.textContent = new Date(r.created_at).toLocaleString('uz-UZ');
+      box.appendChild(nom);
+      box.appendChild(vaqt);
+      li.appendChild(ava);
+      li.appendChild(box);
+      royxat.appendChild(li);
     });
+  }
 
-    yukla();
-  </script>
+  async function yukla() {
+    try {
+      const res = await fetch(API);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Xato');
+      chiz(data);
+    } catch (e) {
+      xato.textContent = e.message;
+    }
+  }
+
+  document.getElementById('forma').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    xato.textContent = '';
+    const inp = document.getElementById('ism');
+    const name = inp.value.trim();
+    if (!name) { xato.textContent = 'Ism kerak'; return; }
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Xato');
+      inp.value = '';
+      chiz(data);
+    } catch (err) {
+      xato.textContent = err.message;
+    }
+  });
+
+  yukla();
+</script>
 </body>
 </html>
+
