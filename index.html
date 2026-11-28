@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MySQL + veb sayt</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    h1 { color: #1e3a4c; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; font-size: 16px; }
+    button { padding: 10px 16px; font-size: 16px; background: #1e3a4c; color: #fff; border: 0; cursor: pointer; }
+    li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+    #xato { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Ismlar ro'yxati</h1>
+  <form id="forma">
+    <input id="ism" placeholder="Ismingizni yozing" maxlength="100" required>
+    <button type="submit">Saqlash</button>
+  </form>
+  <p id="xato"></p>
+  <ul id="royxat"></ul>
+
+  <script>
+    const API = '/.netlify/functions/api';
+    const royxat = document.getElementById('royxat');
+    const xato = document.getElementById('xato');
+
+    function chiz(data) {
+      royxat.innerHTML = '';
+      data.forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = r.name;
+        royxat.appendChild(li);
+      });
+    }
+
+    async function yukla() {
+      try {
+        const res = await fetch(API);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        xato.textContent = '';
+        chiz(data);
+      } catch (e) { xato.textContent = 'Xato: ' + e.message; }
+    }
+
+    document.getElementById('forma').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('ism');
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: input.value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        input.value = '';
+        xato.textContent = '';
+        chiz(data);
+      } catch (e) { xato.textContent = 'Xato: ' + e.message; }
+    });
+
+    yukla();
+  </script>
+</body>
+</html>
